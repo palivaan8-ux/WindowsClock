@@ -1,8 +1,18 @@
 # Clock for Windows
 
+[![Tests](https://github.com/palivaan8-ux/WindowsClock/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/palivaan8-ux/WindowsClock/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/palivaan8-ux/WindowsClock?display_name=tag&sort=semver)](https://github.com/palivaan8-ux/WindowsClock/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/palivaan8-ux/WindowsClock)](LICENSE)
+[![Platform: Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)](#requirements)
+[![Python 3.15](https://img.shields.io/badge/Python-3.15-3776AB)](.github/workflows/tests.yml)
+
 A local-first Windows desktop Clock built with **Python and PySide6** — no HTML, CSS, JavaScript, Electron or embedded browser. It is inspired by the Windows 11 Clock app, with a custom frameless Fluent interface, live World Clock map, Alarms, Timers, a Stopwatch, Focus sessions, and light/dark themes. Every control in the interface is connected to working behavior.
 
 **Version 1.0.0** · Windows 10/11 · CPython + PySide6 6.12.1 · Open source under the [MIT License](LICENSE)
+
+[Highlights](#highlights) · [Screenshots](#screenshot-gallery) · [Install and launch](#install-and-launch) · [Contributing](CONTRIBUTING.md)
+
+> **If Clock is useful to you, please [star the repository](https://github.com/palivaan8-ux/WindowsClock/stargazers).** It helps other Windows users discover the project.
 
 ![Clock focus page in the dark theme](docs/screenshots/dark/focus.png)
 
