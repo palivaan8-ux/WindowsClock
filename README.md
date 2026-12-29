@@ -280,18 +280,6 @@ Clock for Windows is released under the [MIT License](LICENSE): you may use, mod
 
 The original Windows Clock application is not part of this project, is not modified by it, and is not required to run it. Clock is not affiliated with or endorsed by Microsoft.
 
-## Using Codex and other coding agents
-
-This repository is ready for OpenAI Codex and other coding agents. The root [AGENTS.md](AGENTS.md) is automatically discovered by Codex as project guidance and follows the cross-tool AGENTS.md convention. It covers the architecture, exact setup/test commands, data-safety and asset rules, audio/backend gotchas, screenshot workflow, and a **Code Review Rules** section for consequential issues. No extra Codex configuration file or bundled agent tooling is required to use it.
-
-Use Codex with your own installed CLI, IDE extension, or desktop app, signed in to your own account, and start it in the repository root. A useful first prompt is:
-
-> Read AGENTS.md and explain the architecture and checks you would run before making changes.
-
-The Clock app itself does not require, invoke, or bundle Codex, and contributors do not need to use AI tools. Repository files alone cannot grant Codex access, credits, or enrollment in any OpenAI program; those depend on your account and OpenAI's current offerings. Once the project is hosted on GitHub, a maintainer can also connect it to Codex code review in their own account settings, after which `@codex review` on a pull request applies the guidance in `AGENTS.md`.
-
-Separately, OpenAI's [Codex for Open Source](https://developers.openai.com/community/codex-for-oss) program accepts applications from maintainers of public open-source projects. OpenAI decides eligibility and benefits (which may include ChatGPT Pro with Codex, API credits, and conditional Codex Security access). Applying requires your own OpenAI account, public profile, public repository, and accurate maintainer details; import or local readiness alone does not enroll the project. This repository is not affiliated with or endorsed by OpenAI.
-
 ## Honest limitations
 
 - **Desktop app, not a background service.** Alarms, timers and focus phases advance only while Clock is open. Closing it stops the ticker and all sounds. Minimizing is fine — a due alert restores the window — but there is no tray mode, Windows toast notification, wake-from-sleep trigger, lock-screen alarm, auto-start or background daemon.
