@@ -1,0 +1,57 @@
+name: Feature request
+description: Propose a focused improvement to the Clock desktop app.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea! Clock is a local-first Python/PySide6 desktop app for Windows, not a web app or cloud service. Focused changes that fit that scope are easiest to evaluate. Please search existing issues first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the user need or workflow, not just the implementation. Who would benefit and when?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should Clock do? Include keyboard/pointer behavior, alerts, themes, persistence, or empty/error states where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing workarounds, other ways to solve it, or reasons to keep the current behavior. Optional.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - World Clock
+        - Alarms
+        - Timers
+        - Stopwatch
+        - Focus sessions
+        - Settings, themes, or accessibility
+        - Packaging, documentation, or contributor experience
+        - Multiple areas / not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This is a single application feature or improvement, not a request to reproduce Microsoft-only services or third-party assets.
+          required: false
+        - label: I searched existing issues for a similar request.
+          required: true
+        - label: I understand feature requests are suggestions and may be declined or deferred to keep Clock small, local, and reliable.
+          required: true

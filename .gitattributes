@@ -1,0 +1,17 @@
+# Normalize text files to LF in the repository, independent of OS settings.
+* text=auto eol=lf
+
+# Windows batch files conventionally use CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets: never normalize or show textual diffs.
+*.png binary
+*.wav binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+
+# Keep large generated/data files from bloating review diffs.
+assets/maps/*.geojson linguist-generated=true
+docs/screenshots/** linguist-generated=true

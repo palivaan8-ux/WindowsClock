@@ -1,0 +1,98 @@
+name: Bug report
+description: Report reproducible incorrect behavior in Clock for Windows.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Clock. Please give enough detail for someone else to reproduce the problem.
+        **Do not report security vulnerabilities here** — follow the private process in SECURITY.md instead.
+        Review screenshots and logs for personal alarm names, locations, or other private data before posting.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not already reported.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md).
+          required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear, concise description of the actual behavior and why it is a problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the page, exact controls/keys, timer or alarm settings, and any relevant timing.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Wait ...
+        4. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: input
+    id: clock_version
+    attributes:
+      label: Clock version
+      description: Output of `.\.venv\Scripts\python.exe main.py --version`, or the commit if built from source.
+      placeholder: Clock 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows, Python, and dependency versions
+      placeholder: Windows 11 24H2 x64; CPython 3.15.2; PySide6 6.12.1; tzdata 2026.6
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running Clock?
+      options:
+        - run_clock.bat
+        - main.py using the project .venv
+        - Other / built from source
+    validations:
+      required: true
+  - type: dropdown
+    id: sound
+    attributes:
+      label: Sound backend, if the issue involves audio
+      options:
+        - Not audio-related / unsure
+        - auto (default)
+        - qt
+        - winsound
+        - dummy (silent)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or sanitized logs
+      description: Optional. Include only what is needed, and remove personal data. Never post secrets or your full real state.json.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else?
+      description: Did it start after a change, does it happen every time, and did you test with a fresh isolated WINDOWSCLOCK_DATA_DIR?
+    validations:
+      required: false

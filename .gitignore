@@ -1,0 +1,36 @@
+# Virtual environments and Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Test, coverage, lint and type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Packaging/build output
+build/
+dist/
+*.egg-info/
+
+# Local configuration, logs and editor/OS files
+.env
+.env.*
+*.log
+.codex-log/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Scratch capture output (the curated docs/screenshots PNGs are tracked)
+docs/screenshots/_tmp/
