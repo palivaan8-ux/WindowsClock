@@ -3,7 +3,7 @@
 ;   ISCC.exe installer\Clock.iss
 
 #define MyAppName "Clock for Windows"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "WindowsClock contributors"
 #define MyAppURL "https://github.com/palivaan8-ux/WindowsClock"
 #define MyAppExeName "Clock.exe"
@@ -34,7 +34,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 LicenseFile=..\LICENSE
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} installer
 VersionInfoProductName={#MyAppName}

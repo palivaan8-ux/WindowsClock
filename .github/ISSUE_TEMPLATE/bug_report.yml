@@ -49,7 +49,7 @@ body:
     attributes:
       label: Clock version
       description: Output of `.\.venv\Scripts\python.exe main.py --version`, or the commit if built from source.
-      placeholder: Clock 1.0.0
+      placeholder: Clock 1.0.1
     validations:
       required: true
   - type: input

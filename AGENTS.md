@@ -6,7 +6,7 @@ Repository guidance for OpenAI Codex and other coding agents working on **Clock 
 
 - Clock is a local-first Windows 10/11 desktop app written in Python with PySide6. It is a native Qt application, not a web app: do not introduce HTML/CSS/JavaScript UI, Electron, or a bundled browser.
 - Features: World Clock, Alarms, Timers, Stopwatch, Focus sessions, Settings, and light/dark themes inspired by the look of the Windows Clock app.
-- The app version is defined once in `services/paths.py` (`APP_VERSION`; currently `1.0.0`). Run `main.py --version` to check it without opening a window.
+- The app version is defined once in `services/paths.py` (`APP_VERSION`; currently `1.0.1`). Run `main.py --version` to check it without opening a window.
 - Runtime data lives outside the repository, by default in `%LOCALAPPDATA%\WindowsClock\state.json`. It is per-user JSON, not source code.
 - The repository is MIT-licensed. Third-party components and data are documented in `THIRD_PARTY_NOTICES.md`.
 - Verified environment: Windows 11 x64, CPython 3.15.2, PySide6 6.12.1, tzdata 2026.6. `requirements.txt` is the dependency source of truth.
@@ -34,7 +34,7 @@ py -3.15 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_gui.py" -v
 ```
 
-- The baseline is **50 passing tests**: 34 service tests in `tests/test_services.py` and 16 GUI tests in `tests/test_gui.py`. The full suite typically takes 20–40 seconds depending on machine load (latest run: 21.3 seconds). A new count must be earned from an actual run; do not edit the claim without running the suite.
+- The baseline is **51 passing tests**: 35 service tests in `tests/test_services.py` and 16 GUI tests in `tests/test_gui.py`. The full suite typically takes 20–40 seconds depending on machine load (latest run: 39.4 seconds). A new count must be earned from an actual run; do not edit the claim without running the suite.
 - There is no configured linter, formatter, or static type checker. Match surrounding style (four-space indentation, `from __future__ import annotations`, existing typing style) and keep changes focused.
 - Do not add runtime or test dependencies casually. Anything beyond the standard library, PySide6, and tzdata needs a clear reason, a licensing review, and updated requirements/notices/docs.
 

@@ -38,7 +38,7 @@ Run these from the repository root:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The expected baseline for version 1.0.0 is **50 passing tests** (34 service + 16 GUI), typically taking 20–40 seconds depending on machine load. The GUI suite runs with Qt's `offscreen` platform, a temporary `Storage`, the silent `dummy` sound backend, and reduced motion, so it needs no display or speakers. Add or update tests for behavior changes; a pull request should not lower coverage of the code it changes.
+The expected baseline for version 1.0.1 is **51 passing tests** (35 service + 16 GUI), typically taking 20–40 seconds depending on machine load. The GUI suite runs with Qt's `offscreen` platform, a temporary `Storage`, the silent `dummy` sound backend, and reduced motion, so it needs no display or speakers. Add or update tests for behavior changes; a pull request should not lower coverage of the code it changes.
 
 There is no configured lint or type-check tool. Keep the surrounding style and avoid unrelated formatting churn.
 
@@ -72,7 +72,7 @@ The optional release packages are produced from PowerShell with:
 .\scripts\build_windows_installer.ps1
 ```
 
-This regenerates `assets\icons\app_clock.ico`, builds the single-file `dist\Clock.exe` with PyInstaller, and compiles `dist\Clock-Setup-1.0.0.exe` with Inno Setup 6 (`ISCC.exe` must be installed separately). `build/` and `dist/` are ignored by git. When changing packaging, version metadata, bundled assets, or installer settings, rebuild both artifacts and smoke-test the packaged app and installer with a throw-away `WINDOWSCLOCK_DATA_DIR` and install directory. Do not attach binaries to a release unless the source, `THIRD_PARTY_NOTICES.md`, checksums, and verification notes match that exact commit. The current packages are unsigned.
+This regenerates `assets\icons\app_clock.ico`, builds the single-file `dist\Clock.exe` with PyInstaller, and compiles `dist\Clock-Setup-1.0.1.exe` with Inno Setup 6 (`ISCC.exe` must be installed separately). `build/` and `dist/` are ignored by git. When changing packaging, version metadata, bundled assets, or installer settings, rebuild both artifacts and smoke-test the packaged app and installer with a throw-away `WINDOWSCLOCK_DATA_DIR` and install directory. Do not attach binaries to a release unless the source, `THIRD_PARTY_NOTICES.md`, checksums, and verification notes match that exact commit. The current packages are unsigned.
 
 ## Pull requests
 

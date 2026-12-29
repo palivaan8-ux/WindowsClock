@@ -10,7 +10,7 @@ SOUNDS_DIR = ASSETS_DIR / "sounds"
 MAPS_DIR = ASSETS_DIR / "maps"
 
 APP_NAME = "Clock"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 
 
 def asset(*parts: str) -> Path:

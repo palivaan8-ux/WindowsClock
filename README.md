@@ -8,9 +8,9 @@
 
 A local-first Windows desktop Clock built with **Python and PySide6** — no HTML, CSS, JavaScript, Electron or embedded browser. It is inspired by the Windows 11 Clock app, with a custom frameless Fluent interface, live World Clock map, Alarms, Timers, a Stopwatch, Focus sessions, and light/dark themes. Every control in the interface is connected to working behavior.
 
-**Version 1.0.0** · Windows 10/11 · CPython + PySide6 6.12.1 · Open source under the [MIT License](LICENSE)
+**Version 1.0.1** · Windows 10/11 · CPython + PySide6 6.12.1 · Open source under the [MIT License](LICENSE)
 
-**[Download installer for Windows](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/Clock-Setup-1.0.0.exe)** · [Portable Clock.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/Clock.exe) · [SHA-256 checksums](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/SHA256SUMS.txt)
+**[Download installer for Windows](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.1/Clock-Setup-1.0.1.exe)** · [Portable Clock.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.1/Clock.exe) · [SHA-256 checksums](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.1/SHA256SUMS.txt)
 
 [Highlights](#highlights) · [Screenshots](#screenshot-gallery) · [Install and launch](#install-and-launch) · [Contributing](CONTRIBUTING.md)
 
@@ -26,7 +26,7 @@ A local-first Windows desktop Clock built with **Python and PySide6** — no HTM
 | **Alarms** | Create, edit, enable/disable and delete alarms; one-time or repeat on chosen weekdays; three sounds with preview; configurable snooze; looping full-window ring alert with Snooze and Dismiss. |
 | **Timers** | Multiple timers running at once, pause/resume, reset, edit, delete, a distraction-free expanded timer, and a looping finish alert with Restart and Dismiss. |
 | **Stopwatch** | Monotonic timing to centiseconds, pause/resume without counting paused time, laps with cumulative totals, fastest/slowest lap highlighting, reset. |
-| **Focus sessions** | Configurable focus periods with automatic short and long breaks, pause/resume, skip breaks or skip-break mode, ambient sound, daily goal ring, completed/yesterday minutes, and streaks. |
+| **Focus sessions** | 30–240 minute focus periods (30 minutes by default and never shorter) with automatic short and long breaks, pause/resume, skip breaks or skip-break mode, ambient sound, daily goal ring, completed/yesterday minutes, and streaks. |
 | **Personalization** | Warm charcoal + coral dark theme, warm off-white + red light theme, or follow Windows. Fluent card layouts, custom vector icons, rings, flyouts and smooth motion. |
 | **Local & private** | No account, telemetry, network calls or cloud sync. State is saved in a single per-user JSON file. |
 
@@ -72,7 +72,7 @@ All 22 screenshots below were captured from the running PySide6 application at *
 
 ### Option 1: Windows installer (recommended)
 
-Download **[Clock-Setup-1.0.0.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/Clock-Setup-1.0.0.exe)** from the official [v1.0.0 release](https://github.com/palivaan8-ux/WindowsClock/releases/tag/v1.0.0) and run it. The Inno Setup installer:
+Download **[Clock-Setup-1.0.1.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.1/Clock-Setup-1.0.1.exe)** from the official [v1.0.1 release](https://github.com/palivaan8-ux/WindowsClock/releases/tag/v1.0.1) and run it. The Inno Setup installer:
 
 - installs `Clock.exe` and its bundled runtime into a per-user app folder — no administrator rights or Python installation are required;
 - adds a **Clock** shortcut to the Start Menu, with an optional desktop shortcut;
@@ -81,9 +81,9 @@ Download **[Clock-Setup-1.0.0.exe](https://github.com/palivaan8-ux/WindowsClock/
 
 ### Option 2: Portable Clock.exe
 
-Prefer no installer? Download **[Clock.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/Clock.exe)**, place it in any folder you like, and double-click it. It is a single-file PyInstaller build with the same runtime, icons, map and sounds; it creates no shortcuts or uninstall entry.
+Prefer no installer? Download **[Clock.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.1/Clock.exe)**, place it in any folder you like, and double-click it. It is a single-file PyInstaller build with the same runtime, icons, map and sounds; it creates no shortcuts or uninstall entry.
 
-> **Unsigned builds:** neither `Clock.exe` nor the installer is code-signed, so Windows SmartScreen may warn on first launch. Download them only from this repository's release page, and compare their SHA-256 hashes with [SHA256SUMS.txt](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/SHA256SUMS.txt) if you wish to verify them.
+> **Unsigned builds:** neither `Clock.exe` nor the installer is code-signed, so Windows SmartScreen may warn on first launch. Download them only from this repository's release page, and compare their SHA-256 hashes with [SHA256SUMS.txt](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.1/SHA256SUMS.txt) if you wish to verify them.
 
 ### Option 3: Run from source
 
@@ -105,7 +105,7 @@ Then launch Clock:
 .\.venv\Scripts\python.exe main.py
 
 # Check the version:
-.\.venv\Scripts\python.exe main.py --version    # Clock 1.0.0
+.\.venv\Scripts\python.exe main.py --version    # Clock 1.0.1
 ```
 
 The virtual environment is local and never committed to git. If `py -3.15` is not available, use `python -m venv .venv` with CPython 3.15 on `PATH`. `run_clock.bat` changes to its own folder, so it can be double-clicked or launched from a shortcut; it prefers `.venv\Scripts\pythonw.exe` and otherwise falls back to a `pythonw`/`python` on `PATH`, so install the requirements in whichever interpreter it will use. Internet access is needed only for this setup step.
@@ -149,12 +149,12 @@ Running from source or the portable `Clock.exe` does not modify Windows Clock fi
 
 ### Focus sessions
 
-- On the Focus page, choose a **focus duration** from 1 to 240 minutes, optionally tick **Skip breaks** (focus periods then run back-to-back), and press **Start focus session**. A hint explains the next break. Defaults are 60-minute focus periods, 5-minute short breaks, a 15-minute long break after every 4 focus periods, and breaks not skipped.
+- On the Focus page, choose a **focus duration** from 30 to 240 minutes; the default is **30 minutes**, and the session cannot be reduced below 30. Optionally tick **Skip breaks** (focus periods then run back-to-back), and press **Start focus session**. A hint explains the next break. The other defaults are 5-minute short breaks, a 15-minute long break after every 4 focus periods, and breaks not skipped. Saved preferences below 30 minutes from an older version load as 30 minutes.
 - While active, the card shows the phase (Focusing, Short break, Long break, or Paused), a live progress ring and remaining time.
   - **Pause** freezes the countdown; **Resume** continues it. Paused time is excluded from progress and earned focus minutes.
   - During a break, **Skip break** ends the break immediately and starts the next focus period. During a focus period, **End session** stops the session while keeping the focus minutes already earned.
   - Ambient sound plays only during an active, unpaused focus period. Choose **None**, **Soft rain** or **Brown noise** on the Focus page; the loop stops on pause, break, or end, and resumes on continuing focus.
-- When a focus period ends, the app automatically moves to the appropriate short or long break. After the configured number of focus periods (default 4) the next break is the longer one; after a break the next focus period starts automatically. Chimes mark the boundaries when enabled in Settings.
+- When a focus period ends — after 30 minutes with the default duration — the app automatically moves to a short break. After the configured number of focus periods (default 4) the next break is the longer one; after a break the next focus period starts automatically. If you choose a longer focus duration, the break starts when that period completes. Chimes mark the boundaries when enabled in Settings.
 - **Daily progress:** the right-hand card shows a goal ring with percent complete, completed focus minutes today, yesterday's focus minutes and the current streak. Streaks count consecutive days with at least one focused minute, anchored to today or yesterday. The pencil button opens **Edit daily goal**, accepting a whole number from 5 to 720 minutes (default 60).
 - Focus settings and history persist. The live session itself is runtime-only: if the app closes mid-session, the unfinished session is not resumed; minutes already credited remain in history.
 
@@ -164,7 +164,7 @@ Running from source or the portable `Clock.exe` does not modify Windows Clock fi
 - **End of session sound** and **End of break sound** are independent toggles for the focus chimes.
 - **App theme:** Use system setting, Light or Dark. The choice is saved; system mode follows Windows' app color scheme and updates when it changes.
 - **Clear focus history:** confirmation dialog; removes completed focus minutes and streak data while keeping alarms, timers, cities and settings.
-- **About app:** shows Clock version 1.0.0.
+- **About app:** shows Clock version 1.0.1.
 
 ### Keyboard and pointer behavior
 
@@ -253,7 +253,7 @@ WindowsClock/
 │  ├─ generate_app_icon.py     Renders app_clock.ico from the original SVG
 │  └─ build_windows_installer.ps1  Builds Clock.exe with PyInstaller, then the Inno Setup installer
 ├─ tests/
-│  ├─ test_services.py         34 unit tests for services and storage
+│  ├─ test_services.py         35 unit tests for services and storage
 │  └─ test_gui.py              16 offscreen PySide6 GUI tests
 └─ docs/screenshots/{dark,light}/  22 reviewed 1500×900 PNGs
 ```
@@ -275,7 +275,7 @@ The automated suites need no display, speakers or network: GUI tests force Qt's 
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-**Latest full run: 50 tests passed in 19.7 seconds — 34 service tests + 16 GUI tests.**
+**Latest full run: 51 tests passed in 39.4 seconds — 35 service tests + 16 GUI tests.**
 
 | Area | Service coverage (`tests/test_services.py`) | GUI coverage (`tests/test_gui.py`) |
 | --- | --- | --- |
@@ -284,17 +284,17 @@ The automated suites need no display, speakers or network: GUI tests force Qt's 
 | Alarms | One-time alarms, next-day scheduling, repeat days, snooze + re-ring, snooze across restart, toggle/edit/delete, validation | Add/edit/cancel/delete confirmation, weekday chips, sound preview, toggle, ringing alert, snooze/dismiss, pre-emption |
 | Timers | Defaults, multiple running timers, pause/resume/finish, formatting, edit/delete/validation, empty-state persistence | Add/edit/delete, start/pause/reset, finished alert and dismiss, expanded view, queued alerts |
 | Stopwatch | Start/stop, laps, totals, best/worst, formatting | Start/lap/stop/resume/reset and displayed laps |
-| Focus | Full focus→short-break→long-break cycle, skip breaks, pause exclusion, settings validation, stats/streak/clear, large time jumps | Duration edit, start/pause/skip/end, ambient sound, long-break chimes, goal editor validation, period steppers/toggles |
+| Focus | 30-minute minimum/default, legacy short-value fallback, break at the 30-minute boundary, full focus→short-break→long-break cycle, skip breaks, pause exclusion, settings validation, stats/streak/clear, large time jumps | 30-minute bound and typed clamping, 45-minute custom session, start/pause/skip/end, break at period end, ambient sound, long-break chimes, goal editor validation, period steppers/toggles |
 | Themes & chrome | — | Theme selection, repaint, persistence and system mode; overlay Esc/backdrop/buttons; sidebar navigation |
 | Sound | Dummy channel behavior; Qt backend integer loop-count regression and error reporting | Alert loops, previews, chimes, ambient lifecycle and cleanup |
 
 Additional verification performed on the Windows build machine:
 
-- `.\.venv\Scripts\python.exe -m compileall -q main.py services ui tests scripts` exits successfully, and `main.py --version` prints `Clock 1.0.0`.
+- `.\.venv\Scripts\python.exe -m compileall -q main.py services ui tests scripts` exits successfully, and `main.py --version` prints `Clock 1.0.1`.
 - The real Windows GUI was exercised through `scripts/capture_screenshots.py` from the project environment to stage and capture all 22 gallery screenshots, including timer-finished and alarm-ringing alert flows and their dismissal/cleanup. The capture uses a throw-away `Storage` folder and the silent `dummy` backend, ends with `GALLERY_OK`, and removes its temporary profile.
 - A real Qt Multimedia probe on the build machine (Windows platform, one detected output: `Speakers (Realtek High Definition Audio)`) exercised all eight WAV files: `auto` resolves to `qt`; the alert loop starts; all five files used as one-shot chimes start (`isPlaying() == True`); both ambient loops start with infinite loop count; and alerts, chimes and ambient return to idle after stopping. The `winsound` fallback accepted the same calls without error. Actual loudness depends on the machine's output device and volume; automated tests use `dummy` and do not assert audible output.
 - Launching `main.py` through the project `.venv` and launching via `run_clock.bat` both created a visible window titled `Clock` at 1500 × 900 on the real Windows desktop, wrote only to a throw-away `WINDOWSCLOCK_DATA_DIR`, and closed cleanly. Those checks left the normal `%LOCALAPPDATA%\WindowsClock` profile untouched.
-- **Packaged Windows build:** PyInstaller 6.22.3 produced the single-file `dist\Clock.exe` (about 62.4 MB) from Python 3.15.2 with the bundled assets, icon and version metadata. `Clock.exe --version` printed `Clock 1.0.0` with exit code 0; a real launch opened a responsive window titled `Clock` using an isolated `WINDOWSCLOCK_DATA_DIR` and left the normal profile unchanged. Inno Setup 6.7.3 compiled `dist\Clock-Setup-1.0.0.exe` (about 63.7 MB); a silent per-user install to a throw-away directory installed files identical to the portable build, the installed `Clock.exe` passed the same version and GUI launch checks, and the uninstaller removed the installation directory. Both binaries are unsigned (`NotSigned`), so SmartScreen reputation and signed-installer behavior were not tested.
+- **Packaged Windows build:** PyInstaller 6.22.3 produced the single-file `dist\Clock.exe` (about 62.4 MB) from Python 3.15.2 with the bundled assets, icon and version metadata. `Clock.exe --version` printed `Clock 1.0.1` with exit code 0; a real launch opened a responsive window titled `Clock` using an isolated `WINDOWSCLOCK_DATA_DIR` and left the normal profile unchanged. Inno Setup 6.7.3 compiled `dist\Clock-Setup-1.0.1.exe` (about 63.7 MB); a silent per-user install to a throw-away directory installed files identical to the portable build, the installed `Clock.exe` passed the same version and GUI launch checks, and the uninstaller removed the installation directory. Both binaries are unsigned (`NotSigned`), so SmartScreen reputation and signed-installer behavior were not tested.
 
 ### Building the Windows installer
 
@@ -305,7 +305,7 @@ The reproducible packaging pipeline needs Windows x64, the project virtual envir
 .\scripts\build_windows_installer.ps1
 ```
 
-The script renders `assets\icons\app_clock.ico` from the original `app_clock.svg`, bundles `Clock.exe` with PyInstaller, and compiles [installer/Clock.iss](installer/Clock.iss) into `dist\Clock-Setup-1.0.0.exe`. Outputs under `build\` and `dist\` are not committed. If `ISCC.exe` is outside the standard install locations, pass its path with `-Iscc`. The installer builds an unsigned per-user package; code signing is not configured.
+The script renders `assets\icons\app_clock.ico` from the original `app_clock.svg`, bundles `Clock.exe` with PyInstaller, and compiles [installer/Clock.iss](installer/Clock.iss) into `dist\Clock-Setup-1.0.1.exe`. Outputs under `build\` and `dist\` are not committed. If `ISCC.exe` is outside the standard install locations, pass its path with `-Iscc`. The installer builds an unsigned per-user package; code signing is not configured.
 
 ### Regenerating the gallery
 

@@ -13,9 +13,11 @@ PHASE_SHORT_BREAK = "short_break"
 PHASE_LONG_BREAK = "long_break"
 BREAK_PHASES = (PHASE_SHORT_BREAK, PHASE_LONG_BREAK)
 AMBIENT_OPTIONS = ["None", "Soft rain", "Brown noise"]
+MIN_FOCUS_MINUTES = 30
+MAX_FOCUS_MINUTES = 240
 
 DEFAULT_SETTINGS: dict[str, Any] = {
-    "focus_minutes": 60,
+    "focus_minutes": MIN_FOCUS_MINUTES,
     "skip_breaks": False,
     "short_break_minutes": 5,
     "long_break_minutes": 15,
@@ -27,7 +29,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 }
 
 _INT_RANGES = {
-    "focus_minutes": (1, 240),
+    "focus_minutes": (MIN_FOCUS_MINUTES, MAX_FOCUS_MINUTES),
     "short_break_minutes": (1, 60),
     "long_break_minutes": (1, 240),
     "periods_before_long_break": (2, 12),

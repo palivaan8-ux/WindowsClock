@@ -6,6 +6,8 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QSizePolicy, QStackedLayout, 
 
 from services.focus_service import (
     AMBIENT_OPTIONS,
+    MAX_FOCUS_MINUTES,
+    MIN_FOCUS_MINUTES,
     PHASE_FOCUS,
     FocusService,
     format_remaining,
@@ -106,8 +108,8 @@ class FocusPage(QWidget):
         lay.addSpacing(12)
         self.duration_box = NumberBox(
             self.theme,
-            1,
-            240,
+            MIN_FOCUS_MINUTES,
+            MAX_FOCUS_MINUTES,
             int(self.fs.settings["focus_minutes"]),
             unit="mins",
             accessible_name="Focus duration in minutes",

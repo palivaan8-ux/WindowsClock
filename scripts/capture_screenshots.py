@@ -149,19 +149,19 @@ def main() -> int:
         pump(150)
         print("timers:", [(t.name, t.state, t.remaining_ms) for t in w.timer_service.timers], flush=True)
 
-        # ---- focus: history + a live 25-minute session paused at the 10-minute mark
+        # ---- focus: history + a live 30-minute session shown at the 10-minute mark
         fs = w.focus_service
         today = date.today()
         fs._credit(2400, today)                      # 40 min earlier today
         fs._credit(3600, today - timedelta(days=1))  # 60 min yesterday
         fs._credit(1800, today - timedelta(days=2))  # 30 min two days ago
         fs._save_history()
-        fs.update_settings(focus_minutes=25, ambient_sound="Soft rain")
+        fs.update_settings(focus_minutes=30, ambient_sound="Soft rain")
         w.focus_page.refresh_from_settings()
         fnow = [1000.0]
         fs._clock = lambda: fnow[0]
         w.focus_page._start()
-        fnow[0] = 1600.0  # 10 minutes elapsed -> 15:00 remaining, 50 focus minutes today
+        fnow[0] = 1600.0  # 10 minutes elapsed -> 20:00 remaining, 50 focus minutes today
         pump(350)
         print(
             "focus:",

@@ -1014,12 +1014,13 @@ class FocusGuiTests(ClockGuiTestCase):
         # ---- idle state mirrors the defaults
         self.assertFalse(fs.active)
         self.assertIs(page.stack.currentWidget(), page.idle_widget)
-        self.assertEqual(page.duration_box.value(), 60)
-        self.assertEqual(page.duration_box.edit.text(), "60")
+        self.assertEqual(page.duration_box.value(), 30)
+        self.assertEqual(page.duration_box.edit.text(), "30")
+        self.assertEqual((page.duration_box.minimum, page.duration_box.maximum), (30, 240))
         self.assertFalse(page.skip_check.isChecked())
         self.assertEqual(page.break_hint.text(), "You\u2019ll get a 5-minute break after this session.")
         info = page.info_body.text()
-        for part in ("last 60 minutes", "5-minute break", "every 4 focus periods", "15-minute long break"):
+        for part in ("last 30 minutes", "5-minute break", "every 4 focus periods", "15-minute long break"):
             self.assertIn(part, info)
         self.assertEqual(page.yesterday_value.text(), "0")
         self.assertEqual(page.streak_value.text(), "0")
@@ -1028,26 +1029,36 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertIsNone(snd.current_ambient)
         self.assertEqual(snd.debug_status(), {"alert": "stopped", "chime": "stopped", "ambient": "stopped", "backend": "dummy"})
 
-        # ---- duration: stepper buttons, typed entry, rejected programmatic values
-        self.click("focus-duration-up")
-        self.assertEqual(page.duration_box.value(), 61)
-        self.assertEqual(fs.settings["focus_minutes"], 61)
-        self.assertEqual(self.storage.get("focus_settings")["focus_minutes"], 61)
-        self.assertIn("last 61 minutes", page.info_body.text())
+        # ---- duration: 30-minute minimum, stepper buttons, typed entry, rejected values
         self.click("focus-duration-down")
-        self.assertEqual(page.duration_box.value(), 60)
-        self.type_text(page.duration_box.edit, "25")
+        self.assertEqual(page.duration_box.value(), 30, "the focus period cannot be reduced below 30 minutes")
+        self.assertEqual(fs.settings["focus_minutes"], 30)
+        self.click("focus-duration-up")
+        self.assertEqual(page.duration_box.value(), 31)
+        self.assertEqual(fs.settings["focus_minutes"], 31)
+        self.assertEqual(self.storage.get("focus_settings")["focus_minutes"], 31)
+        self.assertIn("last 31 minutes", page.info_body.text())
+        self.click("focus-duration-down")
+        self.assertEqual(page.duration_box.value(), 30)
+        self.type_text(page.duration_box.edit, "29")
         QTest.keyClick(page.duration_box.edit, Qt.Key.Key_Return)
         self.pump(10)
-        self.assertEqual(page.duration_box.value(), 25)
-        self.assertEqual(fs.settings["focus_minutes"], 25)
-        self.assertEqual(self.storage.get("focus_settings")["focus_minutes"], 25)
+        self.assertEqual(page.duration_box.value(), 30, "typed values below 30 are clamped to the minimum")
+        self.assertEqual((page.duration_box.edit.text(), fs.settings["focus_minutes"]), ("30", 30))
+        self.type_text(page.duration_box.edit, "45")
+        QTest.keyClick(page.duration_box.edit, Qt.Key.Key_Return)
+        self.pump(10)
+        self.assertEqual(page.duration_box.value(), 45)
+        self.assertEqual(fs.settings["focus_minutes"], 45)
+        self.assertEqual(self.storage.get("focus_settings")["focus_minutes"], 45)
         self.assertEqual(page.break_hint.text(), "You\u2019ll get a 5-minute break after this session.")
-        self.assertIn("last 25 minutes", page.info_body.text())
-        page._on_duration_changed(0)  # below 1 minute -> rejected, UI rolls back
-        self.assertEqual((page.duration_box.value(), fs.settings["focus_minutes"]), (25, 25))
-        page._on_duration_changed(999)  # above 240 minutes -> rejected, UI rolls back
-        self.assertEqual((page.duration_box.value(), fs.settings["focus_minutes"]), (25, 25))
+        self.assertIn("last 45 minutes", page.info_body.text())
+        page._on_duration_changed(29)  # below 30 minutes -> rejected, UI rolls back
+        self.assertEqual((page.duration_box.value(), fs.settings["focus_minutes"]), (45, 45))
+        page._on_duration_changed(0)  # below 30 minutes -> rejected, UI rolls back
+        self.assertEqual((page.duration_box.value(), fs.settings["focus_minutes"]), (45, 45))
+        page._on_duration_changed(241)  # above 240 minutes -> rejected, UI rolls back
+        self.assertEqual((page.duration_box.value(), fs.settings["focus_minutes"]), (45, 45))
 
         # ---- skip breaks checkbox updates hint, explanation and storage
         self.click("focus-skip-breaks")
@@ -1055,7 +1066,7 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertTrue(fs.settings["skip_breaks"])
         self.assertEqual(self.storage.get("focus_settings")["skip_breaks"], True)
         self.assertEqual(page.break_hint.text(), "Breaks are skipped between focus periods.")
-        self.assertIn("Focus periods last 25 minutes and run back-to-back; breaks are skipped.", page.info_body.text())
+        self.assertIn("Focus periods last 45 minutes and run back-to-back; breaks are skipped.", page.info_body.text())
         self.click("focus-skip-breaks")
         self.assertFalse(page.skip_check.isChecked())
         self.assertFalse(fs.settings["skip_breaks"])
@@ -1075,9 +1086,9 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertFalse(fs.paused)
         self.assertIs(page.stack.currentWidget(), page.active_widget)
         self.assertEqual(page.active_title.text(), "Focusing")
-        self.assertEqual(page.ring_time.text(), "25:00")
+        self.assertEqual(page.ring_time.text(), "45:00")
         self.assertEqual(page.ring_sub.text(), "remaining")
-        self.assertEqual(page.phase_note.text(), "25-minute focus session \u00b7 breaks on")
+        self.assertEqual(page.phase_note.text(), "45-minute focus session \u00b7 breaks on")
         self.assertEqual((page.btn_pause.text(), page.btn_pause.icon_name), ("Pause", "pause"))
         self.assertTrue(page.btn_pause.isVisible())
         self.assertFalse(page.btn_skip.isVisible())
@@ -1086,7 +1097,7 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertEqual(page.ring.color_key, "accent")
         # The progress ring shows the *remaining* share, so a fresh session is almost full.
         self.assertGreater(page.ring.progress(), 0.99)
-        self.assertEqual(fs.remaining_seconds(), 1500.0)
+        self.assertEqual(fs.remaining_seconds(), 2700.0)
         self.assertEqual(snd.current_ambient, "ambient_soft_rain.wav")
         self.assertEqual(snd.debug_status()["ambient"], "playing")
         self.assertEqual(snd.chime_history, [])
@@ -1122,7 +1133,7 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertEqual(fs.phase, PHASE_FOCUS)
         self.assertEqual(page.active_title.text(), "Focusing")
         self.assertEqual((page.btn_pause.text(), page.btn_pause.icon_name), ("Pause", "pause"))
-        self.assertEqual(page.phase_note.text(), "25-minute focus session \u00b7 breaks on")
+        self.assertEqual(page.phase_note.text(), "45-minute focus session \u00b7 breaks on")
         self.assertEqual(page.ring.color_key, "accent")
         self.assertEqual(snd.current_ambient, "ambient_soft_rain.wav")
         self.assertEqual(snd.debug_status()["ambient"], "playing")
@@ -1173,15 +1184,15 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertEqual((page.btn_skip.text(), page.btn_skip.icon_name), ("Skip break", "skip"))
         self.assertTrue(page.btn_pause.isVisible() and page.btn_skip.isVisible())
         self.assertFalse(page.btn_end.isVisible())
-        self.assertEqual(fs.today_minutes(), 25)
-        self.assertEqual(page.completed_label.text(), "Completed: 25 minutes")
+        self.assertEqual(fs.today_minutes(), 45)
+        self.assertEqual(page.completed_label.text(), "Completed: 45 minutes")
         self.assertEqual(page.yesterday_value.text(), "0")
         self.assertEqual(page.streak_value.text(), "1")
-        self.assertEqual(page.goal_ring.accessibleName(), "Daily goal 1 hour: 42% complete")
-        self.assertAlmostEqual(page.goal_ring.progress(), 1500 / 3600, places=3)
+        self.assertEqual(page.goal_ring.accessibleName(), "Daily goal 1 hour: 75% complete")
+        self.assertAlmostEqual(page.goal_ring.progress(), 2700 / 3600, places=3)
         history = self.storage.get("focus_history")
         self.assertEqual(list(history), [date.today().isoformat()])
-        self.assertAlmostEqual(history[date.today().isoformat()], 1500.0, delta=0.5)
+        self.assertAlmostEqual(history[date.today().isoformat()], 2700.0, delta=0.5)
 
         # ---- pausing and resuming during a break
         self.click("focus-pause")
@@ -1221,9 +1232,9 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertEqual(fs.session_focus_completed, 1)
         self.assertEqual(fs.periods_since_long_break, 1)
         self.assertEqual(page.active_title.text(), "Focusing")
-        self.assertEqual(page.phase_note.text(), "25-minute focus session \u00b7 breaks on")
+        self.assertEqual(page.phase_note.text(), "45-minute focus session \u00b7 breaks on")
         self.assertEqual(page.ring.color_key, "accent")
-        self.assertGreater(fs.remaining_seconds(), 1497.0)
+        self.assertGreater(fs.remaining_seconds(), 2697.0)
         self.assertEqual(page.ring_time.text(), format_remaining(fs.remaining_seconds()))
         self.assertEqual((page.btn_pause.text(), page.btn_skip.isVisible(), page.btn_end.isVisible()), ("Pause", False, True))
         self.assertEqual(snd.chime_history, ["focus_chime.wav"], "skipping a break plays no chime")
@@ -1238,7 +1249,7 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertEqual(fs.periods_since_long_break, 2)
         self.assertEqual(snd.chime_history, ["focus_chime.wav", "focus_chime.wav"])
         self.assertEqual(page.active_title.text(), "Short break")
-        self.assertIn(fs.today_minutes(), (49, 50))
+        self.assertIn(fs.today_minutes(), (89, 90))
         self.assertEqual(page.completed_label.text(), f"Completed: {fs.today_minutes()} minutes")
         self.assertIsNone(snd.current_ambient)
 
@@ -1252,11 +1263,11 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertEqual(snd.debug_status()["chime"], "playing")
         self.assertEqual(page.active_title.text(), "Focusing")
         self.assertEqual(page.ring.color_key, "accent")
-        self.assertEqual(page.phase_note.text(), "25-minute focus session \u00b7 breaks on")
+        self.assertEqual(page.phase_note.text(), "45-minute focus session \u00b7 breaks on")
         self.assertEqual((page.btn_pause.text(), page.btn_pause.isVisible(), page.btn_skip.isVisible(), page.btn_end.isVisible()), ("Pause", True, False, True))
         self.assertEqual(snd.current_ambient, "ambient_soft_rain.wav")
         self.assertEqual(snd.debug_status()["ambient"], "playing")
-        self.assertGreater(fs.remaining_seconds(), 1497.0)
+        self.assertGreater(fs.remaining_seconds(), 2697.0)
         self.assertEqual(page.ring_time.text(), format_remaining(fs.remaining_seconds()))
 
         # ---- ending a session stops everything and keeps completed minutes
@@ -1270,15 +1281,15 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertIsNone(snd.current_ambient)
         self.assertEqual(snd.debug_status()["ambient"], "stopped")
         self.assertEqual(snd.chime_history, ["focus_chime.wav", "focus_chime.wav", "break_chime.wav"], "ending a session plays no chime")
-        self.assertIn(fs.today_minutes(), (49, 50))
+        self.assertIn(fs.today_minutes(), (89, 90))
         self.assertEqual(page.completed_label.text(), f"Completed: {fs.today_minutes()} minutes")
         self.assertEqual(page.yesterday_value.text(), "0")
         self.assertEqual(page.streak_value.text(), "1")
         self.assertEqual(page.goal_ring.accessibleName(), f"Daily goal 1 hour: {int(round(fs.goal_progress() * 100))}% complete")
-        self.assertEqual(page.duration_box.value(), 25, "session preferences survive ending the session")
+        self.assertEqual(page.duration_box.value(), 45, "session preferences survive ending the session")
         self.assertEqual(page.ambient_select.value, "Soft rain")
         self.assertFalse(page.skip_check.isChecked())
-        self.assertEqual(self.storage.get("focus_settings")["focus_minutes"], 25)
+        self.assertEqual(self.storage.get("focus_settings")["focus_minutes"], 45)
         history = self.storage.get("focus_history")
         self.assertIn(date.today().isoformat(), history)
         self.assertAlmostEqual(history[date.today().isoformat()], fs.seconds_for_day(), delta=0.01)
@@ -1307,8 +1318,8 @@ class FocusGuiTests(ClockGuiTestCase):
         page = w.focus_page
         self.click("focus-start")
         self.assertEqual(fs.phase, PHASE_FOCUS)
-        self.assertEqual(page.phase_note.text(), "60-minute focus session \u00b7 breaks on")
-        self.assertEqual(page.ring_time.text(), "1:00:00")
+        self.assertEqual(page.phase_note.text(), "30-minute focus session \u00b7 breaks on")
+        self.assertEqual(page.ring_time.text(), "30:00")
 
         # Three completed focus periods, each followed by a short break that is skipped by hand.
         for n in (1, 2, 3):
@@ -1331,8 +1342,8 @@ class FocusGuiTests(ClockGuiTestCase):
             self.assertEqual(fs.periods_since_long_break, n)
             self.assertEqual(page.active_title.text(), "Focusing")
             self.assertEqual(page.ring.color_key, "accent")
-            self.assertEqual(page.phase_note.text(), "60-minute focus session \u00b7 breaks on")
-            self.assertEqual(page.ring_time.text(), "1:00:00")
+            self.assertEqual(page.phase_note.text(), "30-minute focus session \u00b7 breaks on")
+            self.assertEqual(page.ring_time.text(), "30:00")
             self.assertEqual(snd.chime_history, ["focus_chime.wav"] * n)
 
         # The fourth completed focus period earns a long break.
@@ -1349,7 +1360,7 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertTrue(page.btn_pause.isVisible() and page.btn_skip.isVisible())
         self.assertFalse(page.btn_end.isVisible())
         self.assertEqual(snd.chime_history, ["focus_chime.wav"] * 4)
-        self.assertIn(fs.today_minutes(), (238, 239, 240))
+        self.assertIn(fs.today_minutes(), (118, 119, 120))
         self.assertEqual(page.completed_label.text(), f"Completed: {fs.today_minutes()} minutes")
         self.assertEqual(page.streak_value.text(), "1")
 
@@ -1397,8 +1408,8 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertEqual(fs.session_focus_completed, 4)
         self.assertEqual(snd.chime_history, ["focus_chime.wav"] * 4, "end-of-break chime is suppressed")
         self.assertEqual(page.active_title.text(), "Focusing")
-        self.assertEqual(page.ring_time.text(), "1:00:00")
-        self.assertEqual(page.phase_note.text(), "60-minute focus session \u00b7 breaks on")
+        self.assertEqual(page.ring_time.text(), "30:00")
+        self.assertEqual(page.phase_note.text(), "30-minute focus session \u00b7 breaks on")
 
         self.click("end-session-toggle")
         self.assertFalse(sp.end_session_toggle.isChecked())
@@ -1429,11 +1440,11 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertTrue(fs.settings["skip_breaks"])
         self.assertEqual(self.storage.get("focus_settings")["skip_breaks"], True)
         self.assertEqual(page.break_hint.text(), "Breaks are skipped between focus periods.")
-        self.assertIn("Focus periods last 60 minutes and run back-to-back; breaks are skipped.", page.info_body.text())
+        self.assertIn("Focus periods last 30 minutes and run back-to-back; breaks are skipped.", page.info_body.text())
         self.click("focus-start")
         self.assertEqual(fs.phase, PHASE_FOCUS)
         self.assertEqual((fs.session_focus_completed, fs.session_breaks_completed, fs.periods_since_long_break), (0, 0, 0))
-        self.assertEqual(page.phase_note.text(), "60-minute focus session \u00b7 breaks off")
+        self.assertEqual(page.phase_note.text(), "30-minute focus session \u00b7 breaks off")
 
         # Re-enable the end-of-session chime through Settings.
         self.goto("settings")
@@ -1451,12 +1462,12 @@ class FocusGuiTests(ClockGuiTestCase):
         self.assertEqual(fs.periods_since_long_break, 1)
         self.assertEqual(snd.chime_history, ["focus_chime.wav"] * 5)
         self.assertEqual(page.active_title.text(), "Focusing")
-        self.assertEqual(page.phase_note.text(), "60-minute focus session \u00b7 breaks off")
+        self.assertEqual(page.phase_note.text(), "30-minute focus session \u00b7 breaks off")
         self.assertEqual(page.ring.color_key, "accent")
-        self.assertEqual(page.ring_time.text(), "1:00:00")
+        self.assertEqual(page.ring_time.text(), "30:00")
         self.assertEqual((page.btn_pause.text(), page.btn_pause.isVisible(), page.btn_skip.isVisible(), page.btn_end.isVisible()), ("Pause", True, False, True))
         self.assertIsNone(snd.current_ambient)
-        self.assertGreaterEqual(fs.today_minutes(), 359, "every completed focus period is credited")
+        self.assertGreaterEqual(fs.today_minutes(), 179, "every completed focus period is credited")
         self.assertEqual(fs.settings["long_break_minutes"], 15, "long break preference is untouched")
         self.assertFalse(fs.paused)
         self.click("focus-end")
@@ -1644,7 +1655,7 @@ class SettingsGuiTests(ClockGuiTestCase):
         self.assertFalse(page.period_error.isVisible())
         self.assertEqual(
             focus.info_body.text(),
-            "Focus periods last 60 minutes, followed by a 16-minute break. After every 5 focus periods you\u2019ll take a 16-minute long break.\n"
+            "Focus periods last 30 minutes, followed by a 16-minute break. After every 5 focus periods you\u2019ll take a 16-minute long break.\n"
             "Pause or end a session at any time. Focus minutes you\u2019ve already completed are saved to your daily progress.",
         )
         self.click("periods-stepper-minus")
@@ -1671,13 +1682,13 @@ class SettingsGuiTests(ClockGuiTestCase):
         self.assertEqual(focus.break_hint.text(), "You\u2019ll get a 16-minute break after this session.")
         self.assertEqual(
             focus.info_body.text(),
-            "Focus periods last 60 minutes, followed by a 16-minute break. After every 3 focus periods you\u2019ll take a 16-minute long break.\n"
+            "Focus periods last 30 minutes, followed by a 16-minute break. After every 3 focus periods you\u2019ll take a 16-minute long break.\n"
             "Pause or end a session at any time. Focus minutes you\u2019ve already completed are saved to your daily progress.",
         )
         saved = self.storage.get("focus_settings")
         self.assertEqual(
             {k: saved[k] for k in ("focus_minutes", "short_break_minutes", "long_break_minutes", "periods_before_long_break")},
-            {"focus_minutes": 60, "short_break_minutes": 16, "long_break_minutes": 16, "periods_before_long_break": 3},
+            {"focus_minutes": 30, "short_break_minutes": 16, "long_break_minutes": 16, "periods_before_long_break": 3},
         )
 
         # ---- sound toggles persist immediately and independently
@@ -1847,8 +1858,8 @@ class SettingsGuiTests(ClockGuiTestCase):
         self.assertEqual([t.name for t in w.timer_service.timers if t.name == "Keep timer"], ["Keep timer"])
         self.assertEqual(w.timer_service.get(timer.id).total_ms, 65000)
         self.assertEqual([c.id for c in w.world_page.cities], list(ts.DEFAULT_CLOCK_IDS))
-        self.assertEqual(fs.settings["focus_minutes"], 60, "focus preferences survive clearing history")
-        self.assertEqual(self.storage.get("focus_settings")["focus_minutes"], 60)
+        self.assertEqual(fs.settings["focus_minutes"], 30, "focus preferences survive clearing history")
+        self.assertEqual(self.storage.get("focus_settings")["focus_minutes"], 30)
 
 
 # ============================================================================ navigation / overlays

@@ -4,6 +4,13 @@ All notable changes to Clock for Windows are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-29
+
+### Changed
+
+- **Focus sessions:** focus periods now default to **30 minutes** and cannot be set below 30 (valid range 30–240 minutes). Values below 30 saved by an older version fall back to 30 on load. When a focus period completes, the session automatically moves to its short or long break as before — after 30 minutes with the default duration. Typed values below the minimum are clamped immediately on Enter, and invalid programmatic values are rejected and rolled back in the UI.
+- Updated the gallery capture, screenshots, tests, user guide, and contributor baseline for the new focus-duration rule.
+
 ### Added
 
 - Optional Windows x64 packaging: a single-file `Clock.exe` built with PyInstaller and an Inno Setup per-user installer, including Start Menu integration and uninstall support.

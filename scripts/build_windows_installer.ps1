@@ -70,7 +70,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $portable = Join-Path $repoRoot "dist\Clock.exe"
-$installer = Join-Path $repoRoot "dist\Clock-Setup-1.0.0.exe"
+$installer = Join-Path $repoRoot "dist\Clock-Setup-1.0.1.exe"
 if (-not (Test-Path -LiteralPath $portable) -or -not (Test-Path -LiteralPath $installer)) {
     throw "Build completed without producing both expected artifacts."
 }

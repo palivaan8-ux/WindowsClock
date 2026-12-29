@@ -1112,6 +1112,11 @@ class NumberBox(QWidget):
                 if key == Qt.Key.Key_Down:
                     self._nudge(-1)
                     return True
+                if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                    # Commit even when the validator marks out-of-range text as
+                    # intermediate; QLineEdit otherwise skips editingFinished.
+                    self._commit_text()
+                    return True
                 if key == Qt.Key.Key_Escape:
                     self.edit.setText(str(self._value))
                     self.edit.deselect()

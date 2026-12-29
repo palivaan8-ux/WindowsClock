@@ -2,7 +2,7 @@
 
 Clock for Windows is released under the [MIT License](LICENSE). The MIT License applies to this project's own code, original icons, synthesized sounds, and documentation. It does not replace the licenses of the third-party software and data listed below.
 
-The repository does not vendor Python wheels or a virtual environment. Source checkouts install dependencies from packages. The optional Windows release assets (`Clock.exe` and `Clock-Setup-1.0.0.exe`) built by `scripts/build_windows_installer.ps1` bundle the runtime dependencies below; the binaries themselves are attached to GitHub Releases rather than committed to git.
+The repository does not vendor Python wheels or a virtual environment. Source checkouts install dependencies from packages. The optional Windows release assets (`Clock.exe` and `Clock-Setup-1.0.1.exe`) built by `scripts/build_windows_installer.ps1` bundle the runtime dependencies below; the binaries themselves are attached to GitHub Releases rather than committed to git.
 
 ## Runtime dependencies
 

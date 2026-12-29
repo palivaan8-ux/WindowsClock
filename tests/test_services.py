@@ -376,56 +376,84 @@ class FocusServiceTests(unittest.TestCase):
         clock = [0.0]
         today = [date(2026, 12, 29)]
         svc, storage = self.make(clock, lambda: today[0])
-        svc.update_settings(focus_minutes=10, short_break_minutes=2, long_break_minutes=5, periods_before_long_break=2)
+        svc.update_settings(focus_minutes=30, short_break_minutes=2, long_break_minutes=5, periods_before_long_break=2)
         self.assertEqual(svc.phase, None)
         self.assertTrue(svc.start())
         self.assertFalse(svc.start())
         self.assertEqual(svc.phase, PHASE_FOCUS)
         self.assertEqual(svc.phase_label(), "Focusing")
-        self.assertEqual(svc.remaining_seconds(), 600)
-        clock[0] = 300
+        self.assertEqual(svc.remaining_seconds(), 1800)
+        clock[0] = 900
         self.assertEqual(svc.tick(), [])
-        self.assertEqual(svc.today_minutes(), 5)
+        self.assertEqual(svc.today_minutes(), 15)
         self.assertAlmostEqual(svc.progress(), 0.5)
-        clock[0] = 600
+        clock[0] = 1800
         events = svc.tick()
         self.assertEqual(events[0]["type"], "focus_complete")
         self.assertEqual(events[0]["next"], PHASE_SHORT_BREAK)
         self.assertEqual(events[0]["break_minutes"], 2)
         self.assertEqual(svc.phase, PHASE_SHORT_BREAK)
         self.assertEqual(svc.phase_label(), "Short break")
-        self.assertEqual(svc.today_minutes(), 10)
+        self.assertEqual(svc.today_minutes(), 30)
         self.assertEqual(svc.remaining_seconds(), 120)
         # break time does not add focus minutes
-        clock[0] = 660
-        self.assertEqual(svc.today_minutes(), 10)
-        clock[0] = 720
+        clock[0] = 1860
+        self.assertEqual(svc.today_minutes(), 30)
+        clock[0] = 1920
         events = svc.tick()
         self.assertEqual(events[0]["type"], "break_complete")
         self.assertEqual(svc.phase, PHASE_FOCUS)
         self.assertEqual(svc.session_breaks_completed, 1)
         # second focus period ends -> long break
-        clock[0] = 1320
+        clock[0] = 3720
         events = svc.tick()
         self.assertEqual(events[0]["next"], PHASE_LONG_BREAK)
         self.assertEqual(events[0]["break_minutes"], 5)
         self.assertEqual(svc.session_focus_completed, 2)
-        self.assertEqual(svc.today_minutes(), 20)
+        self.assertEqual(svc.today_minutes(), 60)
         # skip break starts focus immediately
-        clock[0] = 1400
+        clock[0] = 3800
         self.assertTrue(svc.skip_break())
         self.assertEqual(svc.phase, PHASE_FOCUS)
-        self.assertEqual(svc.remaining_seconds(), 600)
+        self.assertEqual(svc.remaining_seconds(), 1800)
         self.assertEqual(svc.session_breaks_completed, 2)
         summary = svc.end_session()
         self.assertEqual(summary, {"focus_completed": 2, "breaks_completed": 2})
         self.assertFalse(svc.active)
         self.assertEqual(svc.phase, None)
-        self.assertEqual(svc.today_minutes(), 20)
+        self.assertEqual(svc.today_minutes(), 60)
         # history persisted
         again = FocusService(Storage(storage.path), clock=lambda: clock[0], today_fn=lambda: today[0])
-        self.assertEqual(again.today_minutes(), 20)
-        self.assertEqual(again.settings["focus_minutes"], 10)
+        self.assertEqual(again.today_minutes(), 60)
+        self.assertEqual(again.settings["focus_minutes"], 30)
+
+    def test_legacy_short_focus_loads_as_30_and_breaks_at_30_minutes(self):
+        clock = [0.0]
+        with tempfile.TemporaryDirectory() as tmp:
+            storage = Storage(Path(tmp) / "state.json")
+            storage.set("focus_settings", {"focus_minutes": 25})
+            svc = FocusService(storage, clock=lambda: clock[0])
+            self.assertEqual(svc.settings["focus_minutes"], 30)
+            self.assertTrue(svc.start())
+            self.assertEqual(svc.remaining_seconds(), 1800)
+            clock[0] = 1799
+            self.assertEqual(svc.tick(), [])
+            self.assertEqual(svc.phase, PHASE_FOCUS)
+            clock[0] = 1800
+            events = svc.tick()
+            self.assertEqual(
+                events[0],
+                {
+                    "type": "focus_complete",
+                    "next": PHASE_SHORT_BREAK,
+                    "break_minutes": 5,
+                    "focus_completed": 1,
+                },
+            )
+            self.assertEqual(svc.phase, PHASE_SHORT_BREAK)
+            self.assertEqual(svc.today_minutes(), 30)
+            self.assertEqual(svc.remaining_seconds(), 300)
+            svc.end_session()
 
     def test_pause_resume_does_not_count_paused_time(self):
         clock = [0.0]
@@ -440,7 +468,7 @@ class FocusServiceTests(unittest.TestCase):
         clock[0] = 600
         self.assertEqual(svc.tick(), [])
         self.assertEqual(svc.today_minutes(), 1)
-        self.assertEqual(svc.remaining_seconds(), 3540)
+        self.assertEqual(svc.remaining_seconds(), 1740)
         self.assertTrue(svc.paused)
         self.assertTrue(svc.active)
         svc.resume()
@@ -448,28 +476,36 @@ class FocusServiceTests(unittest.TestCase):
         clock[0] = 660
         svc.tick()
         self.assertEqual(svc.today_minutes(), 2)
-        self.assertEqual(svc.remaining_seconds(), 3480)
+        self.assertEqual(svc.remaining_seconds(), 1680)
         svc.end_session()
 
     def test_skip_breaks_setting(self):
         clock = [0.0]
         svc, _ = self.make(clock)
-        svc.update_settings(focus_minutes=1, skip_breaks=True)
+        svc.update_settings(focus_minutes=30, skip_breaks=True)
         svc.start()
-        clock[0] = 60
+        clock[0] = 1800
         events = svc.tick()
         self.assertEqual(events[0]["type"], "focus_complete")
         self.assertEqual(events[0]["next"], PHASE_FOCUS)
         self.assertTrue(events[0]["skipped_breaks"])
         self.assertEqual(svc.phase, PHASE_FOCUS)
-        self.assertEqual(svc.today_minutes(), 1)
+        self.assertEqual(svc.today_minutes(), 30)
         svc.end_session()
 
     def test_settings_validation(self):
         svc, _ = self.make([0.0])
         self.assertEqual(svc.settings, DEFAULT_SETTINGS)
-        with self.assertRaises(ValueError):
-            svc.update_settings(focus_minutes=0)
+        self.assertEqual(svc.settings["focus_minutes"], 30)
+        for invalid in (0, 29, -5, 241):
+            with self.subTest(focus_minutes=invalid), self.assertRaises(ValueError):
+                svc.update_settings(focus_minutes=invalid)
+        self.assertEqual(svc.settings["focus_minutes"], 30, "rejected values leave settings unchanged")
+        svc.update_settings(focus_minutes=30)
+        self.assertEqual(svc.settings["focus_minutes"], 30)
+        svc.update_settings(focus_minutes=240)
+        self.assertEqual(svc.settings["focus_minutes"], 240)
+        svc.update_settings(focus_minutes=30)
         with self.assertRaises(ValueError):
             svc.update_settings(long_break_minutes=1)  # shorter than default short break 5
         with self.assertRaises(ValueError):
@@ -485,25 +521,25 @@ class FocusServiceTests(unittest.TestCase):
         clock = [0.0]
         today = [date(2026, 12, 29)]
         svc, storage = self.make(clock, lambda: today[0])
-        svc.update_settings(focus_minutes=1, skip_breaks=True, daily_goal_minutes=5)
-        # Focus 60 seconds yesterday (one complete period)
+        svc.update_settings(focus_minutes=30, skip_breaks=True, daily_goal_minutes=120)
+        # Focus 30 minutes yesterday (one complete period)
         today[0] = date(2026, 12, 28)
         svc.start()
-        clock[0] = 60
+        clock[0] = 1800
         events = svc.tick()
         self.assertEqual(events[0]["next"], PHASE_FOCUS)  # breaks skipped
         svc.end_session()
-        # Two complete focus periods today (120 seconds)
+        # Two complete focus periods today (60 minutes)
         today[0] = date(2026, 12, 29)
         for _ in range(2):
             svc.start()
-            clock[0] += 60
+            clock[0] += 1800
             svc.tick()
             svc.end_session()
-        self.assertEqual(svc.yesterday_minutes(), 1)
-        self.assertEqual(svc.today_minutes(), 2)
+        self.assertEqual(svc.yesterday_minutes(), 30)
+        self.assertEqual(svc.today_minutes(), 60)
         self.assertEqual(svc.streak_days(), 2)
-        self.assertAlmostEqual(svc.goal_progress(), 0.4, places=6)
+        self.assertAlmostEqual(svc.goal_progress(), 0.5, places=6)
         # A gap yesterday breaks the streak unless today still counts.
         today[0] = date(2026, 12, 31)
         self.assertEqual(svc.streak_days(), 0)
@@ -516,7 +552,7 @@ class FocusServiceTests(unittest.TestCase):
     def test_large_time_jump_handled(self):
         clock = [0.0]
         svc, _ = self.make(clock)
-        svc.update_settings(focus_minutes=1, short_break_minutes=1)
+        svc.update_settings(focus_minutes=30, short_break_minutes=1)
         svc.start()
         clock[0] = 24 * 3600  # even if the machine sleeps for a day
         start = __import__("time").perf_counter()
