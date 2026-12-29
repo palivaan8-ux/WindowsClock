@@ -4,6 +4,12 @@ All notable changes to Clock for Windows are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Optional Windows x64 packaging: a single-file `Clock.exe` built with PyInstaller and an Inno Setup per-user installer, including Start Menu integration and uninstall support.
+- Build-only `requirements-build.txt`, `packaging/Clock.version_info.txt`, `installer/Clock.iss`, `scripts/build_windows_installer.ps1`, and `scripts/generate_app_icon.py` for reproducible unsigned builds.
+- README download section, SHA-256 checksum verification guidance, packaging verification notes, and updated third-party notices for bundled builds.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

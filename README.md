@@ -10,6 +10,8 @@ A local-first Windows desktop Clock built with **Python and PySide6** — no HTM
 
 **Version 1.0.0** · Windows 10/11 · CPython + PySide6 6.12.1 · Open source under the [MIT License](LICENSE)
 
+**[Download installer for Windows](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/Clock-Setup-1.0.0.exe)** · [Portable Clock.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/Clock.exe) · [SHA-256 checksums](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/SHA256SUMS.txt)
+
 [Highlights](#highlights) · [Screenshots](#screenshot-gallery) · [Install and launch](#install-and-launch) · [Contributing](CONTRIBUTING.md)
 
 > **If Clock is useful to you, please [star the repository](https://github.com/palivaan8-ux/WindowsClock/stargazers).** It helps other Windows users discover the project.
@@ -61,12 +63,29 @@ All 22 screenshots below were captured from the running PySide6 application at *
 
 ## Requirements
 
-- **OS:** Windows 10 or Windows 11 (64-bit). Developed and verified on Windows 11; other platforms are untested.
-- **Python:** CPython with PySide6 6.12.1 support. This project was built and verified with **Python 3.15.2**; the included project-local `.venv` uses it.
-- **Dependencies:** `PySide6==6.12.1` and `tzdata>=2025.2` (see `requirements.txt`). Internet access is needed only to install packages; the app itself runs offline.
+- **OS:** Windows 10 or Windows 11 (64-bit). Developed and verified on Windows 11; Windows 10, ARM64 and other platforms are untested.
+- **Packaged builds:** the installer and portable `Clock.exe` are self-contained for Windows x64. They need no Python installation and no separate packages.
+- **Running from source:** CPython with PySide6 6.12.1 support. This project was built and verified with **Python 3.15.2**; the project-local `.venv` uses it. Runtime dependencies are `PySide6==6.12.1` and `tzdata>=2025.2` (see `requirements.txt`). Internet access is needed only to install packages; the app itself runs offline.
 - **Display:** default window 1500 × 900, resizable down to 1120 × 700; maximize for smaller screens.
 
 ## Install and launch
+
+### Option 1: Windows installer (recommended)
+
+Download **[Clock-Setup-1.0.0.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/Clock-Setup-1.0.0.exe)** from the official [v1.0.0 release](https://github.com/palivaan8-ux/WindowsClock/releases/tag/v1.0.0) and run it. The Inno Setup installer:
+
+- installs `Clock.exe` and its bundled runtime into a per-user app folder — no administrator rights or Python installation are required;
+- adds a **Clock** shortcut to the Start Menu, with an optional desktop shortcut;
+- registers an uninstaller under Windows **Installed apps**, and removes its files and shortcuts when uninstalled;
+- includes the project [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in the install folder.
+
+### Option 2: Portable Clock.exe
+
+Prefer no installer? Download **[Clock.exe](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/Clock.exe)**, place it in any folder you like, and double-click it. It is a single-file PyInstaller build with the same runtime, icons, map and sounds; it creates no shortcuts or uninstall entry.
+
+> **Unsigned builds:** neither `Clock.exe` nor the installer is code-signed, so Windows SmartScreen may warn on first launch. Download them only from this repository's release page, and compare their SHA-256 hashes with [SHA256SUMS.txt](https://github.com/palivaan8-ux/WindowsClock/releases/download/v1.0.0/SHA256SUMS.txt) if you wish to verify them.
+
+### Option 3: Run from source
 
 From a clone or extracted source folder, open PowerShell in the project directory and create a local environment:
 
@@ -91,7 +110,7 @@ Then launch Clock:
 
 The virtual environment is local and never committed to git. If `py -3.15` is not available, use `python -m venv .venv` with CPython 3.15 on `PATH`. `run_clock.bat` changes to its own folder, so it can be double-clicked or launched from a shortcut; it prefers `.venv\Scripts\pythonw.exe` and otherwise falls back to a `pythonw`/`python` on `PATH`, so install the requirements in whichever interpreter it will use. Internet access is needed only for this setup step.
 
-No Windows Clock files, registry keys or system settings are changed by this project. State is written only to its own data folder (see [Data, privacy and configuration](#data-privacy-and-configuration)).
+Running from source or the portable `Clock.exe` does not modify Windows Clock files or system settings. The Inno Setup installer creates only its own per-user app folder, shortcuts and standard uninstall registration, all removed by its uninstaller. In every mode, Clock's own state is written only to its data folder (see [Data, privacy and configuration](#data-privacy-and-configuration)); the original Microsoft Clock app is never modified.
 
 ## Using Clock
 
@@ -181,6 +200,7 @@ WindowsClock/
 ├─ main.py                     Entry point, Qt application setup, --version
 ├─ run_clock.bat               Console-free Windows launcher
 ├─ requirements.txt            Runtime dependencies (PySide6, tzdata)
+├─ requirements-build.txt      Packaging dependencies (PyInstaller, Pillow)
 ├─ README.md                   User guide, gallery, architecture and verification
 ├─ LICENSE                     MIT License
 ├─ AGENTS.md                   Repo guidance and review rules for Codex and other agents
@@ -195,9 +215,13 @@ WindowsClock/
 │  ├─ PULL_REQUEST_TEMPLATE.md
 │  └─ dependabot.yml           Monthly grouped dependency updates
 ├─ assets/
-│  ├─ icons/                   35 original SVG icons ({color} tinted at runtime)
+│  ├─ icons/                   35 original SVG icons ({color} tinted at runtime) + generated app_clock.ico
 │  ├─ maps/ne_110m_land.geojson  Natural Earth 1:110m land polygons (127 features)
 │  └─ sounds/                  8 original synthesized mono WAVs (44.1 kHz, 16-bit)
+├─ packaging/
+│  └─ Clock.version_info.txt   Windows EXE version metadata for PyInstaller
+├─ installer/
+│  └─ Clock.iss                Inno Setup per-user installer definition
 ├─ services/                   Qt-free logic, independently unit-tested
 │  ├─ paths.py                 Paths and version
 │  ├─ storage.py               Atomic JSON storage + corrupt-file backup
@@ -225,7 +249,9 @@ WindowsClock/
 ├─ scripts/
 │  ├─ generate_icons.py        Regenerates the SVG icon set
 │  ├─ generate_sounds.py       Regenerates the WAV assets with the stdlib
-│  └─ capture_screenshots.py   Real-GUI capture of all 22 gallery images
+│  ├─ capture_screenshots.py   Real-GUI capture of all 22 gallery images
+│  ├─ generate_app_icon.py     Renders app_clock.ico from the original SVG
+│  └─ build_windows_installer.ps1  Builds Clock.exe with PyInstaller, then the Inno Setup installer
 ├─ tests/
 │  ├─ test_services.py         34 unit tests for services and storage
 │  └─ test_gui.py              16 offscreen PySide6 GUI tests
@@ -249,7 +275,7 @@ The automated suites need no display, speakers or network: GUI tests force Qt's 
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-**Latest full run: 50 tests passed in 21.3 seconds — 34 service tests + 16 GUI tests.**
+**Latest full run: 50 tests passed in 19.7 seconds — 34 service tests + 16 GUI tests.**
 
 | Area | Service coverage (`tests/test_services.py`) | GUI coverage (`tests/test_gui.py`) |
 | --- | --- | --- |
@@ -268,6 +294,18 @@ Additional verification performed on the Windows build machine:
 - The real Windows GUI was exercised through `scripts/capture_screenshots.py` from the project environment to stage and capture all 22 gallery screenshots, including timer-finished and alarm-ringing alert flows and their dismissal/cleanup. The capture uses a throw-away `Storage` folder and the silent `dummy` backend, ends with `GALLERY_OK`, and removes its temporary profile.
 - A real Qt Multimedia probe on the build machine (Windows platform, one detected output: `Speakers (Realtek High Definition Audio)`) exercised all eight WAV files: `auto` resolves to `qt`; the alert loop starts; all five files used as one-shot chimes start (`isPlaying() == True`); both ambient loops start with infinite loop count; and alerts, chimes and ambient return to idle after stopping. The `winsound` fallback accepted the same calls without error. Actual loudness depends on the machine's output device and volume; automated tests use `dummy` and do not assert audible output.
 - Launching `main.py` through the project `.venv` and launching via `run_clock.bat` both created a visible window titled `Clock` at 1500 × 900 on the real Windows desktop, wrote only to a throw-away `WINDOWSCLOCK_DATA_DIR`, and closed cleanly. Those checks left the normal `%LOCALAPPDATA%\WindowsClock` profile untouched.
+- **Packaged Windows build:** PyInstaller 6.22.3 produced the single-file `dist\Clock.exe` (about 62.4 MB) from Python 3.15.2 with the bundled assets, icon and version metadata. `Clock.exe --version` printed `Clock 1.0.0` with exit code 0; a real launch opened a responsive window titled `Clock` using an isolated `WINDOWSCLOCK_DATA_DIR` and left the normal profile unchanged. Inno Setup 6.7.3 compiled `dist\Clock-Setup-1.0.0.exe` (about 63.7 MB); a silent per-user install to a throw-away directory installed files identical to the portable build, the installed `Clock.exe` passed the same version and GUI launch checks, and the uninstaller removed the installation directory. Both binaries are unsigned (`NotSigned`), so SmartScreen reputation and signed-installer behavior were not tested.
+
+### Building the Windows installer
+
+The reproducible packaging pipeline needs Windows x64, the project virtual environment with [requirements-build.txt](requirements-build.txt), and [Inno Setup 6](https://jrsoftware.org/isdl.php) (including its `ISCC.exe` compiler). From PowerShell in the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\scripts\build_windows_installer.ps1
+```
+
+The script renders `assets\icons\app_clock.ico` from the original `app_clock.svg`, bundles `Clock.exe` with PyInstaller, and compiles [installer/Clock.iss](installer/Clock.iss) into `dist\Clock-Setup-1.0.0.exe`. Outputs under `build\` and `dist\` are not committed. If `ISCC.exe` is outside the standard install locations, pass its path with `-Iscc`. The installer builds an unsigned per-user package; code signing is not configured.
 
 ### Regenerating the gallery
 
@@ -298,5 +336,5 @@ The original Windows Clock application is not part of this project, is not modif
 - **Not a pixel-for-pixel clone.** The project is inspired by the real Windows Clock's structure and Fluent style, using its own warm palettes, original vector icons, fonts available on Windows and custom-painted controls; it omits Microsoft-only services such as focus-task integration, Spotify, Microsoft To Do, cloud sync and account features. The interface is English-only and alarms use a 12-hour picker.
 - **World data is finite.** The city list contains 177 curated places and uses `tzdata` for IANA rules. The map is coarse 1:110m land shading, not a street map; local time comes from the computer's own time zone. Offsets handle DST for the shown date, but unusual historical zone changes are limited by the bundled tzdata version.
 - **Accessibility is partial.** Custom-painted cards, rings and buttons expose accessible names, descriptions and keyboard paths, and standard Qt controls retain native behavior. The app has not been audited with Narrator or NVDA, so screen-reader role/state announcements may not match native WinUI controls.
-- **Packaging.** This is a Python project with a project-local virtual environment and a batch launcher; no standalone signed `.exe`, installer, uninstaller or auto-updater is provided. State is unencrypted per-user JSON without multi-user or sync support.
+- **Packaging and signing.** Packaged Windows x64 builds are unsigned single-file PyInstaller executables with an Inno Setup per-user installer; there is no code-signing certificate, auto-updater, MSIX/Microsoft Store package or ARM64 build. SmartScreen may warn on first launch. PyInstaller one-file builds unpack to a temporary folder on each launch, adding startup overhead; the installer was smoke-tested on the build machine, not across a fleet. State is unencrypted per-user JSON without multi-user or sync support, and uninstalling leaves the user's `%LOCALAPPDATA%\WindowsClock` data folder in place.
 - **Hardware scope.** Verified on one Windows 11 machine with a single default audio output; multi-monitor mixed-DPI layouts, touch input, ARM64 Windows and Windows 10 were not separately tested.

@@ -15,7 +15,7 @@ Please do not attach your real `state.json` or screenshots containing personal a
 
 ## Development setup
 
-Clock is developed and verified on **Windows 11 x64** with **CPython 3.15.2**, **PySide6 6.12.1**, and **tzdata >= 2025.2**. Windows 10 and other Python versions are currently untested; there is no cross-platform or standalone-packaging promise.
+Clock is developed and verified on **Windows 11 x64** with **CPython 3.15.2**, **PySide6 6.12.1**, and **tzdata >= 2025.2**. Windows 10 and other Python versions are currently untested; there is no cross-platform promise. Optional unsigned Windows x64 builds are produced with PyInstaller and Inno Setup as described in the [README](README.md#building-the-windows-installer).
 
 From PowerShell in your clone:
 
@@ -62,6 +62,17 @@ The README gallery comes from the real app, not mockups. To refresh all 22 image
 ```
 
 The script needs the installed requirements, takes roughly 40 seconds, uses a throw-away profile and silent dummy sound backend, overwrites `docs/screenshots/{dark,light}/*.png`, and prints `GALLERY_OK` on success. Its demo data is staged for the gallery and is not the first-run default. Do not run it in offscreen CI. Wall clocks reflect real capture time and the machine's time zone, so images may change slightly on every run; review the new images for clipping, theme contrast, focus rings, or missing states. Mention screenshot refreshes in your pull request and avoid mixing unrelated image churn into a code-only change when possible.
+
+## Building Windows packages
+
+The optional release packages are produced from PowerShell with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\scripts\build_windows_installer.ps1
+```
+
+This regenerates `assets\icons\app_clock.ico`, builds the single-file `dist\Clock.exe` with PyInstaller, and compiles `dist\Clock-Setup-1.0.0.exe` with Inno Setup 6 (`ISCC.exe` must be installed separately). `build/` and `dist/` are ignored by git. When changing packaging, version metadata, bundled assets, or installer settings, rebuild both artifacts and smoke-test the packaged app and installer with a throw-away `WINDOWSCLOCK_DATA_DIR` and install directory. Do not attach binaries to a release unless the source, `THIRD_PARTY_NOTICES.md`, checksums, and verification notes match that exact commit. The current packages are unsigned.
 
 ## Pull requests
 
